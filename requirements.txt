@@ -1,0 +1,13 @@
+pymupdf
+sentence-transformers
+qdrant-client
+rank-bm25
+langchain
+langchain-core
+fastapi
+uvicorn[standard]
+python-dotenv
+numpy
+pandas
+scikit-learn
+pytest
