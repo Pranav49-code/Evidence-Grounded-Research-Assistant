@@ -1,11 +1,29 @@
+
+import re
+
+
+def split_sentences(text: str) -> list[str]:
+    """
+    Split text into sentences while preserving sentence content.
+    """
+    sentences = re.split(r'(?<=[.!?])\s+', text.strip())
+
+    return [
+        sentence.strip()
+        for sentence in sentences
+        if sentence.strip()
+    ]
+
+
 def chunk_pages(
     pages: list[dict],
     chunk_size: int = 250,
     overlap: int = 50
 ) -> list[dict]:
     """
-    Split extracted PDF pages into smaller overlapping chunks.
-    Preserve document source, page number and metadata.
+    Create sentence-aware overlapping chunks from PDF pages.
+
+    Preserves source, page number and metadata.
     """
 
     if chunk_size <= 0:
@@ -18,19 +36,64 @@ def chunk_pages(
 
     for page in pages:
 
-        words = page["text"].split()
+        sentences = split_sentences(page["text"])
 
-        start = 0
+        current_sentences = []
+        current_word_count = 0
         chunk_index = 0
 
-        while start < len(words):
+        for sentence in sentences:
 
-            end = start + chunk_size
+            sentence_word_count = len(sentence.split())
 
-            chunk_words = words[start:end]
-            chunk_text = " ".join(chunk_words)
+            if (
+                current_sentences
+                and current_word_count + sentence_word_count > chunk_size
+            ):
 
-            chunk = {
+                chunk_text = " ".join(current_sentences)
+
+                all_chunks.append({
+                    "chunk_id": (
+                        f"{page['source']}_"
+                        f"p{page['page_number']}_"
+                        f"c{chunk_index}"
+                    ),
+                    "source": page["source"],
+                    "page_number": page["page_number"],
+                    "chunk_index": chunk_index,
+                    "text": chunk_text,
+                    "metadata": page["metadata"]
+                })
+
+                chunk_index += 1
+
+                # Retain approximately the requested overlap.
+                overlap_sentences = []
+                overlap_words = 0
+
+                for previous_sentence in reversed(current_sentences):
+
+                    word_count = len(previous_sentence.split())
+
+                    if overlap_words + word_count > overlap:
+                        break
+
+                    overlap_sentences.insert(0, previous_sentence)
+                    overlap_words += word_count
+
+                current_sentences = overlap_sentences
+                current_word_count = overlap_words
+
+            current_sentences.append(sentence)
+            current_word_count += sentence_word_count
+
+        # Save the final chunk on the page.
+        if current_sentences:
+
+            chunk_text = " ".join(current_sentences)
+
+            all_chunks.append({
                 "chunk_id": (
                     f"{page['source']}_"
                     f"p{page['page_number']}_"
@@ -41,13 +104,6 @@ def chunk_pages(
                 "chunk_index": chunk_index,
                 "text": chunk_text,
                 "metadata": page["metadata"]
-            }
-
-            all_chunks.append(chunk)
-
-            chunk_index += 1
-
-            # Move forward while retaining the overlap
-            start += chunk_size - overlap
+            })
 
     return all_chunks

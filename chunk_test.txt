@@ -1,0 +1,45 @@
+Fake news 3 ..pdf_p1_c0 | 234 words
+START: Detection of Fake News Using Machine Learning 
+and Natural Language Processing Algorithms 
+ 
+Noshin Nirvana Prachi, Md. Habibullah, Md. Emanul Haque Rafi, Evan Alam, and Riasat Khan 
+Electrical and Co
+END: work, the corresponding 
+feature vectors are generated from various feature 
+engineering methods such as regex, tokenization, stop words, 
+lemmatization and term frequency-inverse document 
+frequency.
+
+Fake news 3 ..pdf_p1_c1 | 250 words
+START: In this work, the corresponding 
+feature vectors are generated from various feature 
+engineering methods such as regex, tokenization, stop words, 
+lemmatization and term frequency-inverse document 
+fr
+END:  in the human culture. The misinformation of online 
+social media has become a global problem in public trust 
+and society as it has become an essential mode of 
+communication and networking nowadays.
+
+Fake news 3 ..pdf_p1_c2 | 239 words
+START: The misinformation of online 
+social media has become a global problem in public trust 
+and society as it has become an essential mode of 
+communication and networking nowadays. Nowadays, online socia
+END:  Initially, the dataset is preprocessed using 
+conventional techniques, e.g., regex, tokenization, stop 
+words, lemmatization, and then applied NLP techniques, 
+count 
+vectorizer, 
+TF-IDF 
+vectorizer.
+
+Fake news 3 ..pdf_p1_c3 | 119 words
+START: The open-source fake news datasets of 
+the proposed artificial news detection system contain the 
+information of various articles' authors, captions, and main 
+descriptions. Initially, the dataset is 
+END: iques. Manuscript received April 4, 2022; revised June 13, 2022; accepted 
+July 4, 2022. Journal of Advances in Information Technology Vol. 13, No. 6, December 2022
+652
+doi: 10.12720/jait.13.6.652-661

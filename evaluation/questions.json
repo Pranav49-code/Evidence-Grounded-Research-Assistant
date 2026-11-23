@@ -1,0 +1,174 @@
+{
+  "dataset_name": "Research Assistant Evaluation Dataset",
+  "version": "1.0",
+  "source_documents": [
+    "Fake news 3 ..pdf"
+  ],
+  "questions": [
+    {
+      "id": "Q001",
+      "question": "Which algorithms and models are implemented in the paper's proposed fake news detection system?",
+      "answerable": true,
+      "expected_answer": [
+        "Logistic Regression",
+        "Decision Tree",
+        "Naive Bayes",
+        "Support Vector Machine (SVM)",
+        "Long Short-Term Memory (LSTM)",
+        "Bidirectional Encoder Representations from Transformers (BERT)"
+      ],
+      "source": "Fake news 3 ..pdf",
+      "expected_pages": [1],
+      "relevant_chunk_ids": [
+        "Fake news 3 ..pdf_p1_c0",
+        "Fake news 3 ..pdf_p1_c1",
+        "Fake news 3 ..pdf_p1_c3"
+      ]
+    },
+    {
+      "id": "Q002",
+      "question": "Which feature engineering and text preprocessing techniques are used to generate feature vectors?",
+      "answerable": true,
+      "expected_answer": [
+        "Regex",
+        "Tokenization",
+        "Stop words",
+        "Lemmatization",
+        "Term Frequency-Inverse Document Frequency (TF-IDF)"
+      ],
+      "source": "Fake news 3 ..pdf",
+      "expected_pages": [1],
+      "relevant_chunk_ids": [
+        "Fake news 3 ..pdf_p1_c0"
+      ]
+    },
+
+{
+  "id": "Q003",
+  "question": "Which performance metrics are used to compare the fake news detection models?",
+  "answerable": true,
+  "expected_answer": [
+    "Accuracy",
+    "Precision",
+    "Recall",
+    "F1-score",
+    "ROC curve"
+  ],
+  "source": "Fake news 3 ..pdf",
+  "expected_pages": [2],
+  "relevant_chunk_ids": [
+    "Fake news 3 ..pdf_p1_c1",
+    "Fake news 3 ..pdf_p5_c2"
+  ]
+},
+
+{
+  "id": "Q004",
+  "question": "What was the source of the fake news dataset used in the study?",
+  "answerable": true,
+  "expected_answer": [
+    "An open-source fake news dataset from Kaggle",
+    "The public dataset was created through web scraping of different search engines"
+  ],
+  "source": "Fake news 3 ..pdf",
+  "expected_pages": [2],
+  "relevant_chunk_ids": [
+    "Fake news 3 ..pdf_p2_c4"
+  ]
+},
+
+{
+  "id": "Q005",
+  "question": "How many unique sample documents does the dataset contain, and what are its four original columns?",
+  "answerable": true,
+  "expected_answer": [
+    "26,000 unique sample documents",
+    "id",
+    "title",
+    "author",
+    "text",
+    "The text column contains 20,822 unique values"
+  ],
+  "source": "Fake news 3 ..pdf",
+  "expected_pages": [3],
+  "relevant_chunk_ids": [
+    "Fake news 3 ..pdf_p3_c0"
+  ]
+},
+
+{
+  "id": "Q006",
+  "question": "What does the label column in the training dataset indicate?",
+  "answerable": true,
+  "expected_answer": [
+    "Whether a news item is potentially unreliable or reliable",
+    "The two categories are fake and genuine news"
+  ],
+  "source": "Fake news 3 ..pdf",
+  "expected_pages": [3],
+  "relevant_chunk_ids": [
+    "Fake news 3 ..pdf_p3_c0"
+  ]
+},
+
+{
+  "id": "Q007",
+  "question": "What does the id column represent in the dataset?",
+  "answerable": true,
+  "expected_answer": [
+    "A particular numerical label for a news article"
+  ],
+  "source": "Fake news 3 ..pdf",
+  "expected_pages": [3],
+  "relevant_chunk_ids": [
+    "Fake news 3 ..pdf_p3_c0"
+  ]
+},
+
+{
+  "id": "Q008",
+  "question": "What information is stored in the author column of the dataset?",
+  "answerable": true,
+  "expected_answer": [
+    "Information about the writer or author of the news item"
+  ],
+  "source": "Fake news 3 ..pdf",
+  "expected_pages": [3],
+  "relevant_chunk_ids": [
+    "Fake news 3 ..pdf_p3_c0"
+  ]
+},
+
+{
+  "id": "Q009",
+  "question": "Which model achieved the highest classification accuracy in the study, and what was its accuracy?",
+  "answerable": true,
+  "expected_answer": [
+    "Bidirectional Encoder Representations from Transformers (BERT)",
+    "98% accuracy"
+  ],
+  "source": "Fake news 3 ..pdf",
+  "expected_pages": [1],
+  "relevant_chunk_ids": [
+    "Fake news 3 ..pdf_p1_c1"
+  ]
+},
+
+{
+  "id": "Q010",
+  "question": "What are the precision, recall, and F1-score of the proposed Decision Tree model?",
+  "answerable": true,
+  "expected_answer": [
+    "Precision: 90%",
+    "Recall: 89%",
+    "F1-score: 89%"
+  ],
+  "source": "Fake news 3 ..pdf",
+  "expected_pages": [6],
+  "relevant_chunk_ids": [
+    "Fake news 3 ..pdf_p6_c2"
+  ]
+}
+
+  ]
+}

@@ -19,7 +19,8 @@ class RAGPipeline:
         self,
         pdf_path: str = "data/raw/Fake news 3 ..pdf",
         top_k: int = 5,
-        candidate_k: int = 10
+        candidate_k: int = 10,
+        collection_name: str = "research_papers"
     ):
 
         self.top_k = top_k
@@ -32,7 +33,9 @@ class RAGPipeline:
         self.embedding_model = TextEmbeddingModel()
 
         # 3. Connect to Qdrant
-        self.vector_store = VectorStore()
+        self.vector_store = VectorStore(
+            collection_name=collection_name
+        )
 
         # 4. Initialize BM25
         self.bm25_retriever = BM25Retriever(self.chunks)
