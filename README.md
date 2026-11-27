@@ -166,7 +166,7 @@ Backend values are loaded from `.env` by `python-dotenv`. `.env.example` contain
 | `NEXT_PUBLIC_API_BASE_URL` | No | Frontend backend origin used by the Next.js rewrite; example `http://localhost:8000`. |
 | `BACKEND_ORIGIN` | No | Optional Next.js rewrite destination; when set, it takes precedence over `NEXT_PUBLIC_API_BASE_URL`. Defaults to localhost:8000 if neither is set. |
 
-Example local values (replace credentials locally; do not put real values in this README):
+Example local values:
 
 ```dotenv
 GEMINI_API_KEY=your_gemini_api_key_here
