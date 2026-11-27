@@ -257,6 +257,6 @@ Possible future work (not currently claimed as implemented): configurable manage
 
 ## Author and acknowledgements
 
-**Author:** Add author or maintainer details here.
+**Author:** Pranav Vashishtha
 
 ResearchAI uses open-source libraries listed in `requirements.txt` and `frontend/package.json`. See those manifests and their upstream licenses for dependency acknowledgements.
