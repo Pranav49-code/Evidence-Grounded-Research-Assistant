@@ -22,7 +22,12 @@ class BM25Retriever:
     def _tokenize(text: str) -> list[str]:
         return re.findall(r"\b[a-zA-Z0-9]+\b", text.lower())
 
-    def search(self, query: str, limit: int = 5) -> list[dict]:
+    def search(
+        self,
+        query: str,
+        limit: int = 5,
+        document_ids=None,
+    ) -> list[dict]:
 
         if not query.strip():
             raise ValueError("Query cannot be empty")
@@ -34,8 +39,25 @@ class BM25Retriever:
 
         scores = self.bm25.get_scores(tokenized_query)
 
-        # Rank chunks by BM25 score, highest first
-        ranked_indices = scores.argsort()[::-1][:limit]
+        # Rank using the same global BM25 scores and corpus statistics.
+        # Filtering the ranked indices before truncation preserves the scoring model.
+        ranked_indices = scores.argsort()[::-1]
+        if document_ids is not None:
+            if isinstance(document_ids, (str, bytes)):
+                raise TypeError("document_ids must be a collection of strings, not a string.")
+            try:
+                selected = set(document_ids)
+            except TypeError as error:
+                raise TypeError("document_ids must be None or a collection of strings.") from error
+            if any(not isinstance(value, str) or not value.strip() for value in selected):
+                raise ValueError("document_ids must contain only non-empty strings.")
+            if not selected:
+                return []
+            ranked_indices = [
+                index for index in ranked_indices
+                if self.chunks[index].get("document_id") in selected
+            ]
+        ranked_indices = ranked_indices[:limit]
 
         results = []
 

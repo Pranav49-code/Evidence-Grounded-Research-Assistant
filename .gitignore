@@ -1,21 +1,86 @@
-
-# Environment variables and secrets
+﻿# Environment variables and secrets
 .env
 .env.*
 !.env.example
+!.env.local.example
 
-# Python virtual environment
+# Python environments
 .venv/
+venv/
+env/
 
 # Python cache
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
 
-# Generated database storage
+# Frontend dependencies and builds
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+
+# Local databases and runtime data
+*.db
+*.sqlite
+*.sqlite3
+*.db-*
+*.sqlite-*
+*.sqlite3-*
+data/auth/
+data/documents/uploads/
+data/documents/registry.json
 data/qdrant_storage/
 
-# Testing cache
-.pytest_cache/
+# Logs
+*.log
+logs/
+*.tmp
+*.temp
+*.bak
+*.swp
+.coverage*
+htmlcov/
+/chunk_test.txt
 
-# Jupyter cache
-.ipynb_checkpoints/
+# Private keys and certificates with embedded private keys
+*.pem
+*.key
+*.p12
+*.pfx
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Python type checker and test reports
+.tox/
+.nox/
+.pyre/
+.pytype/
+
+# Temporary editor files
+*~
+*.orig
+*.rej
+
+# Environment and tool caches
+.cache/
+
+# Python packaging/build artifacts
+*.egg-info/
+.eggs/
+wheels/
+
+# Frontend deployment/build artifacts
+.vercel/

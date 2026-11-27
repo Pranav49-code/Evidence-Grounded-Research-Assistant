@@ -1,15 +1,20 @@
 import time
 import re
+import logging
+import time
 
 from app.generation.llm import GeminiLLM
 from app.generation.groq_llm import GroqLLM
+from app.core.safe_logging import sanitize_log_text
+
+logger = logging.getLogger(__name__)
 
 
 class LLMManager:
 
     def __init__(self):
         self.primary = GeminiLLM()
-        self.fallback = GroqLLM()
+        self.fallback = None
 
     @staticmethod
     def is_retryable(error):
@@ -61,15 +66,18 @@ class LLMManager:
         return min(2 ** attempt, 8)
 
     def generate(self, prompt: str) -> str:
+        last_gemini_error = None
+        last_groq_error = None
 
         # Provider 1: Gemini
         for attempt in range(3):
 
             try:
-                print("Using Gemini...")
                 return self.primary.generate(prompt)
 
             except Exception as error:
+                last_gemini_error = error
+                logger.warning("Provider failure provider=Gemini stage=generation attempt=%d exception=%s message=%s", attempt + 1, type(error).__name__, sanitize_log_text(error))
 
                 if not self.is_retryable(error):
                     raise
@@ -80,23 +88,44 @@ class LLMManager:
                         attempt
                     )
 
-                    print(
-                        f"Gemini unavailable. "
-                        f"Retrying in {wait_time:.1f} seconds..."
-                    )
+                    logger.info("Provider retry provider=Gemini attempt=%d delay_seconds=%.1f", attempt + 2, wait_time)
 
                     time.sleep(wait_time)
 
         # Provider 2: Groq
-        print("Switching to Groq fallback...")
+        logger.warning("Provider retries exhausted provider=Gemini stage=generation attempts=3")
+        logger.warning("Provider fallback started primary=Gemini fallback=Groq stage=generation")
+
+        if self.fallback is None:
+            logger.info("Groq fallback initialization started stage=provider_initialization")
+            try:
+                self.fallback = GroqLLM()
+                logger.info("Provider client initialized provider=Groq stage=fallback")
+            except Exception as error:
+                logger.error(
+                    "Provider client initialization failed provider=Groq stage=fallback exception=%s message=%s",
+                    type(error).__name__, sanitize_log_text(error),
+                )
+                failure = RuntimeError("Groq fallback could not be initialized.")
+                if last_gemini_error is not None:
+                    failure.add_note(
+                        "Gemini final failure: "
+                        f"{type(last_gemini_error).__name__}: {sanitize_log_text(last_gemini_error)}"
+                    )
+                raise failure from error
 
         for attempt in range(3):
 
+            started = time.monotonic()
+            logger.info("Groq generation started stage=generation attempt=%d", attempt + 1)
             try:
-                print("Using Groq...")
-                return self.fallback.generate(prompt)
+                result = self.fallback.generate(prompt)
+                logger.info("Groq generation succeeded stage=generation attempt=%d elapsed_ms=%d", attempt + 1, int((time.monotonic()-started)*1000))
+                return result
 
             except Exception as error:
+                last_groq_error = error
+                logger.warning("Groq generation failed stage=generation attempt=%d elapsed_ms=%d exception=%s message=%s", attempt + 1, int((time.monotonic()-started)*1000), type(error).__name__, sanitize_log_text(error))
 
                 if not self.is_retryable(error):
                     raise
@@ -107,13 +136,15 @@ class LLMManager:
                         attempt
                     )
 
-                    print(
-                        f"Groq temporarily unavailable. "
-                        f"Retrying in {wait_time:.1f} seconds..."
-                    )
+                    logger.info("Provider retry provider=Groq attempt=%d delay_seconds=%.1f", attempt + 2, wait_time)
 
                     time.sleep(wait_time)
 
-        raise RuntimeError(
-            "Both Gemini and Groq failed after their retry attempts."
-        )
+        logger.error("Provider retries exhausted provider=Groq stage=generation attempts=3")
+        failure = RuntimeError("Both Gemini and Groq failed after their retry attempts.")
+        if last_gemini_error is not None:
+            failure.add_note(
+                "Gemini final failure: "
+                f"{type(last_gemini_error).__name__}: {sanitize_log_text(last_gemini_error)}"
+            )
+        raise failure from last_groq_error

@@ -3,6 +3,7 @@ from google import genai
 from google.genai import types
 
 from app.core.config import GEMINI_API_KEY, GEMINI_MODEL
+from app.generation.local_failure_injection import maybe_raise_gemini_timeout
 
 
 class GeminiLLM:
@@ -26,6 +27,7 @@ class GeminiLLM:
         Send a prompt to Gemini using the Interactions API.
         """
 
+        maybe_raise_gemini_timeout()
         interaction = self.client.interactions.create(
             model=self.model_name,
             input=prompt

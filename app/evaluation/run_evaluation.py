@@ -43,16 +43,19 @@ def run_evaluation():
             question = item["question"]
             relevant_ids = item["relevant_chunk_ids"]
 
+            # Academic query preprocessing
+            processed_query = pipeline.query_processor.process(question)
+
             # Retrieval only: no LLM API calls
             candidates = pipeline.hybrid_retriever.search(
-                query=question,
+                query=processed_query,
                 limit=pipeline.candidate_k,
                 dense_limit=pipeline.candidate_k,
                 bm25_limit=pipeline.candidate_k
             )
 
             retrieved_chunks = pipeline.reranker.rerank(
-                query=question,
+                query=processed_query,
                 documents=candidates,
                 top_k=pipeline.top_k
             )

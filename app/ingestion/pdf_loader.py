@@ -2,7 +2,11 @@ from pathlib import Path
 import pymupdf
 
 
-def load_pdf(pdf_path: str | Path) -> list[dict]:
+def load_pdf(
+    pdf_path: str | Path,
+    document_id: str | None = None,
+    source: str | None = None,
+) -> list[dict]:
     """
     Load a PDF and extract text page by page.
     Preserve page numbers and document metadata.
@@ -31,7 +35,7 @@ def load_pdf(pdf_path: str | Path) -> list[dict]:
 
             # Store the extracted information
             page_data = {
-                "source": pdf_path.name,
+                "source": source or pdf_path.name,
                 "page_number": page_index + 1,
                 "text": text,
                 "metadata": {
@@ -40,6 +44,8 @@ def load_pdf(pdf_path: str | Path) -> list[dict]:
                     "subject": document_metadata.get("subject"),
                 }
             }
+            if document_id:
+                page_data["document_id"] = document_id
 
             pages.append(page_data)
 

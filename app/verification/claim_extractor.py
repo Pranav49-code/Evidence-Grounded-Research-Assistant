@@ -7,8 +7,8 @@ from app.generation.llm_manager import LLMManager
 
 class ClaimExtractor:
 
-    def __init__(self):
-        self.llm = LLMManager()
+    def __init__(self, llm=None):
+        self.llm = llm if llm is not None else LLMManager()
 
     def extract_claims(self, answer: str) -> list[str]:
 

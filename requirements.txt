@@ -13,3 +13,5 @@ scikit-learn
 pytest
 google-genai
 groq
+sqlalchemy
+argon2-cffi

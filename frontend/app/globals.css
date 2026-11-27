@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: 42 36% 97%;
+    --foreground: 218 37% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 218 37% 15%;
+    --border: 216 20% 87%;
+    --input: 216 20% 83%;
+    --ring: 169 58% 35%;
+    --primary: 169 58% 32%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 213 25% 93%;
+    --secondary-foreground: 218 37% 20%;
+    --muted: 216 24% 94%;
+    --muted-foreground: 215 13% 43%;
+    --accent: 169 32% 92%;
+    --accent-foreground: 218 37% 17%;
+    --destructive: 0 66% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --sidebar: 218 42% 17%;
+    --sidebar-foreground: 210 30% 95%;
+    --sidebar-border: 218 30% 25%;
+    --sidebar-accent: 218 34% 24%;
+    --sidebar-accent-foreground: 210 30% 98%;
+    --radius: 0.55rem;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: 220 30% 10%;
+    --foreground: 210 25% 93%;
+    --card: 219 27% 13%;
+    --card-foreground: 210 25% 93%;
+    --border: 218 20% 24%;
+    --input: 218 20% 28%;
+    --ring: 169 58% 48%;
+    --primary: 169 55% 43%;
+    --primary-foreground: 220 35% 9%;
+    --secondary: 218 23% 19%;
+    --secondary-foreground: 210 25% 91%;
+    --muted: 218 23% 17%;
+    --muted-foreground: 215 13% 67%;
+    --accent: 169 26% 19%;
+    --accent-foreground: 210 25% 93%;
+    --destructive: 0 55% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --sidebar: 222 42% 7%;
+    --sidebar-foreground: 210 25% 93%;
+    --sidebar-border: 218 25% 17%;
+    --sidebar-accent: 218 28% 15%;
+    --sidebar-accent-foreground: 210 25% 97%;
+  }
+
+  * { @apply border-border; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
+
+  ::selection { background: hsl(var(--primary) / 0.2); }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes halo-drift {
+  0%, 100% { opacity: 0.45; transform: translate3d(0, 0, 0); }
+  50% { opacity: 0.8; transform: translate3d(-8px, 5px, 0); }
+}
+
+.hero-atmosphere {
+  background-image: radial-gradient(ellipse at 88% 15%, hsl(var(--primary) / 0.09), transparent 42%), linear-gradient(115deg, hsl(var(--card)), hsl(var(--accent) / 0.22));
+  animation: rise-in 560ms cubic-bezier(.2,.7,.25,1) both;
+}
+
+.hero-atmosphere > div:first-of-type { animation: halo-drift 10s ease-in-out infinite; }
+.hero-atmosphere > div:first-of-type > div { animation: halo-drift 12s ease-in-out infinite reverse; }
+.hero-atmosphere h2 { animation: rise-in 560ms 70ms cubic-bezier(.2,.7,.25,1) both; }
+.hero-atmosphere h2 + p { animation: rise-in 560ms 130ms cubic-bezier(.2,.7,.25,1) both; }
+.hero-atmosphere h2 + p + p { animation: rise-in 560ms 180ms cubic-bezier(.2,.7,.25,1) both; }
+
+.dashboard-entry-card { animation: rise-in 480ms 180ms cubic-bezier(.2,.7,.25,1) both; transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease; }
+.dashboard-entry-card:nth-child(2) { animation-delay: 250ms; }
+.dashboard-entry-card:hover { transform: translateY(-2px); }
+.dashboard-entry-card:active { transform: translateY(0); }
+.dashboard-stat-card { animation: rise-in 440ms cubic-bezier(.2,.7,.25,1) both; transition: transform 160ms ease, box-shadow 160ms ease; }
+.dashboard-stat-card:hover { transform: translateY(-1px); }
+.dashboard-stat-card:active { transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-atmosphere, .hero-atmosphere *, .dashboard-entry-card, .dashboard-stat-card {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

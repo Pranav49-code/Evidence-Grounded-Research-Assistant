@@ -7,8 +7,8 @@ from app.generation.llm_manager import LLMManager
 
 class ClaimVerifier:
 
-    def __init__(self):
-        self.llm = LLMManager()
+    def __init__(self, llm=None):
+        self.llm = llm if llm is not None else LLMManager()
 
     def verify_claims(
         self,
@@ -176,11 +176,14 @@ Return ONLY a valid JSON array in this structure:
 
                 actual_chunk = valid_chunks[chunk_id]
 
-                verified_evidence.append({
+                citation = {
                     "chunk_id": chunk_id,
                     "source": actual_chunk.get("source"),
                     "page_number": actual_chunk.get("page_number")
-                })
+                }
+                if actual_chunk.get("document_id") is not None:
+                    citation["document_id"] = actual_chunk["document_id"]
+                verified_evidence.append(citation)
 
                 seen_ids.add(chunk_id)
 

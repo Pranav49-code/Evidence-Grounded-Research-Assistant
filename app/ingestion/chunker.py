@@ -18,12 +18,13 @@ def split_sentences(text: str) -> list[str]:
 def chunk_pages(
     pages: list[dict],
     chunk_size: int = 250,
-    overlap: int = 50
+    overlap: int = 50,
+    document_id: str | None = None
 ) -> list[dict]:
     """
     Create sentence-aware overlapping chunks from PDF pages.
 
-    Preserves source, page number and metadata.
+    Preserves source, page number and metadata. Optionally attaches document_id.
     """
 
     if chunk_size <= 0:
@@ -53,8 +54,10 @@ def chunk_pages(
 
                 chunk_text = " ".join(current_sentences)
 
-                all_chunks.append({
+                chunk_dict = {
                     "chunk_id": (
+                        f"{document_id}_" if document_id else ""
+                    ) + (
                         f"{page['source']}_"
                         f"p{page['page_number']}_"
                         f"c{chunk_index}"
@@ -64,7 +67,11 @@ def chunk_pages(
                     "chunk_index": chunk_index,
                     "text": chunk_text,
                     "metadata": page["metadata"]
-                })
+                }
+                if document_id:
+                    chunk_dict["document_id"] = document_id
+
+                all_chunks.append(chunk_dict)
 
                 chunk_index += 1
 
@@ -93,8 +100,10 @@ def chunk_pages(
 
             chunk_text = " ".join(current_sentences)
 
-            all_chunks.append({
+            chunk_dict = {
                 "chunk_id": (
+                    f"{document_id}_" if document_id else ""
+                ) + (
                     f"{page['source']}_"
                     f"p{page['page_number']}_"
                     f"c{chunk_index}"
@@ -104,6 +113,10 @@ def chunk_pages(
                 "chunk_index": chunk_index,
                 "text": chunk_text,
                 "metadata": page["metadata"]
-            })
+            }
+            if document_id:
+                chunk_dict["document_id"] = document_id
+
+            all_chunks.append(chunk_dict)
 
     return all_chunks
