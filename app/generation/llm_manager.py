@@ -82,6 +82,18 @@ class LLMManager:
                 if not self.is_retryable(error):
                     raise
 
+                # Quota and rate limits are unlikely to clear during this request.
+                # Switch providers immediately instead of keeping the user waiting
+                # through exponential retries against a capped Gemini account.
+                if (
+                    getattr(error, "status_code", None) == 429
+                    or getattr(error, "code", None) == 429
+                    or "too_many_requests" in str(error).lower()
+                    or "rate limit exceeded" in str(error).lower()
+                ):
+                    logger.info("Gemini rate limit reached; starting Groq fallback immediately")
+                    break
+
                 if attempt < 2:
                     wait_time = self.get_retry_delay(
                         error,
@@ -93,7 +105,7 @@ class LLMManager:
                     time.sleep(wait_time)
 
         # Provider 2: Groq
-        logger.warning("Provider retries exhausted provider=Gemini stage=generation attempts=3")
+        logger.warning("Gemini unavailable; starting Groq fallback stage=generation")
         logger.warning("Provider fallback started primary=Gemini fallback=Groq stage=generation")
 
         if self.fallback is None:

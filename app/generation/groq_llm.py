@@ -35,7 +35,12 @@ class GroqLLM:
                     "content": prompt
                 }
             ],
-            temperature=0.2
+            temperature=0.2,
+            max_completion_tokens=2048,
+            reasoning_effort="low",
         )
 
-        return response.choices[0].message.content
+        content = response.choices[0].message.content
+        if not content or not content.strip():
+            raise RuntimeError("Groq returned no response text.")
+        return content

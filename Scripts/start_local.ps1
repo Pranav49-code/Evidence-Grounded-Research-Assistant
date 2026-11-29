@@ -6,6 +6,8 @@ $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $frontendRoot = Join-Path $projectRoot 'frontend'
 $pythonExe = Join-Path $projectRoot '.venv\Scripts\python.exe'
 $nodeModules = Join-Path $frontendRoot 'node_modules'
+$backendReady = $false
+$frontendReady = $false
 
 if (-not (Test-Path -LiteralPath $pythonExe -PathType Leaf)) {
     throw "Backend virtual environment Python was not found: $pythonExe"
@@ -14,32 +16,63 @@ if (-not (Test-Path -LiteralPath $nodeModules -PathType Container)) {
     throw "Frontend dependencies were not found: $nodeModules"
 }
 
-$occupied = @()
-foreach ($port in @(8000, 3000)) {
-    $connections = @(Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue)
-    foreach ($connection in $connections) {
-        $process = Get-CimInstance Win32_Process -Filter "ProcessId = $($connection.OwningProcess)" -ErrorAction SilentlyContinue
-        $occupied += [pscustomobject]@{
-            Port        = $port
-            ProcessId   = $connection.OwningProcess
-            Name        = if ($process) { $process.Name } else { 'Unavailable' }
-            CommandLine = if ($process) { $process.CommandLine } else { 'Unavailable' }
-        }
+function Test-BackendReady {
+    try {
+        $health = Invoke-RestMethod -Uri 'http://127.0.0.1:8000/health' -TimeoutSec 3
+        return $health.status -eq 'healthy'
+    } catch {
+        return $false
     }
 }
 
-if ($occupied.Count -gt 0) {
-    Write-Host 'A required development port is already occupied. No services were started.' -ForegroundColor Yellow
-    $occupied | Format-List Port, ProcessId, Name, CommandLine
-    exit 1
+function Test-FrontendReady {
+    try {
+        $null = Invoke-WebRequest -Uri 'http://localhost:3000' -TimeoutSec 3 -UseBasicParsing
+        return $true
+    } catch {
+        return $false
+    }
 }
 
-$backendCommand = "Set-Location -LiteralPath '$projectRoot'; & '$pythonExe' -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --log-level info"
-$frontendCommand = "Set-Location -LiteralPath '$frontendRoot'; npm run dev"
+function Test-PortListening([int]$port) {
+    return @(
+        Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue
+    ).Count -gt 0
+}
 
-Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoExit', '-Command', $backendCommand) -WorkingDirectory $projectRoot
-Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoExit', '-Command', $frontendCommand) -WorkingDirectory $frontendRoot
+if (Test-BackendReady) {
+    $backendReady = $true
+    Write-Host 'Backend is already running and healthy.' -ForegroundColor Green
+} elseif (Test-PortListening 8000) {
+    throw 'Port 8000 is occupied by a service that is not a healthy ResearchAI backend. Close that service and run ResearchAI.bat again.'
+} else {
+    $backendCommand = "Set-Location -LiteralPath '$projectRoot'; & '$pythonExe' -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --log-level info"
+    Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoExit', '-Command', $backendCommand) -WorkingDirectory $projectRoot
+    Write-Host 'Starting FastAPI backend.' -ForegroundColor Green
+}
 
-Write-Host 'Started FastAPI and Next.js in separate PowerShell windows.' -ForegroundColor Green
-Write-Host 'FastAPI: http://127.0.0.1:8000'
-Write-Host 'Next.js: http://localhost:3000'
+if (Test-FrontendReady) {
+    $frontendReady = $true
+    Write-Host 'Frontend is already running.' -ForegroundColor Green
+} elseif (Test-PortListening 3000) {
+    throw 'Port 3000 is occupied by a service that is not the ResearchAI frontend. Close that service and run ResearchAI.bat again.'
+} else {
+    $frontendCommand = "Set-Location -LiteralPath '$frontendRoot'; npm run dev"
+    Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoExit', '-Command', $frontendCommand) -WorkingDirectory $frontendRoot
+    Write-Host 'Starting Next.js frontend.' -ForegroundColor Green
+}
+
+$deadline = (Get-Date).AddSeconds(120)
+while ((Get-Date) -lt $deadline -and -not ($backendReady -and $frontendReady)) {
+    if (-not $backendReady) { $backendReady = Test-BackendReady }
+    if (-not $frontendReady) { $frontendReady = Test-FrontendReady }
+    if (-not ($backendReady -and $frontendReady)) { Start-Sleep -Seconds 2 }
+}
+
+if (-not $backendReady -or -not $frontendReady) {
+    throw "ResearchAI startup timed out. Backend healthy: $backendReady; frontend ready: $frontendReady. Check the service windows for errors."
+}
+
+Write-Host 'ResearchAI is ready.' -ForegroundColor Green
+Write-Host 'Backend: http://127.0.0.1:8000'
+Write-Host 'Frontend: http://localhost:3000'

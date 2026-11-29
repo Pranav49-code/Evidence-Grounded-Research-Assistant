@@ -181,7 +181,11 @@ def _validate_selected_documents(document_ids: list[str] | None, owner_id: str) 
 
 @router.get("/health")
 def health():
-    return {"status": "healthy", "message": "API is ready."}
+    from app.db.database import database_available
+
+    if not database_available:
+        return {"status": "degraded", "message": "Database is unavailable."}
+    return {"status": "healthy", "message": "API and database are ready."}
 
 
 @router.post("/api/documents/upload", response_model=DocumentResponse, status_code=201)

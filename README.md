@@ -157,6 +157,7 @@ Backend values are loaded from `.env` by `python-dotenv`. `.env.example` contain
 | `GEMINI_API_KEY` | Yes for default Gemini setup | Credential used by the Gemini integration. Keep it private. |
 | `GEMINI_MODEL` | No | Gemini model name; code default is `gemini-4-hydrogen`. Confirm that this model is available to your account/provider configuration. |
 | `GROQ_API_KEY` | Conditional | Credential for the Groq adapter when that provider is selected/configured. |
+| `GROQ_MODEL` | No | Groq model name; code default is `openai/gpt-oss-20b`. |
 | `AUTH_DB_PATH` | No | SQLite database path; default `data/auth/auth.db`. |
 | `SESSION_LIFETIME_SECONDS` | No | Session lifetime in seconds; default 604800 (7 days). |
 | `SESSION_COOKIE_NAME` | No | Session cookie name; default `researchai_session`. |

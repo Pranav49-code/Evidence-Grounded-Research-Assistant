@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set "PROJECT_ROOT=D:\Evidence-Grounded-Research-Assistant"
+for %%I in ("%~dp0.") do set "PROJECT_ROOT=%%~fI"
 set "START_SCRIPT=%PROJECT_ROOT%\Scripts\start_local.ps1"
 
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%START_SCRIPT%"

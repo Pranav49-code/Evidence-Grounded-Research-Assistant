@@ -11,6 +11,7 @@ if not GEMINI_API_KEY:
 
 # Authentication & Session Configuration
 AUTH_DB_PATH = os.getenv("AUTH_DB_PATH", "data/auth/auth.db")
+DATABASE_URL = os.getenv("DATABASE_URL")
 SESSION_LIFETIME_SECONDS = int(os.getenv("SESSION_LIFETIME_SECONDS", str(60 * 60 * 24 * 7)))
 SESSION_COOKIE_NAME = os.getenv("SESSION_COOKIE_NAME", "researchai_session")
 SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "false").strip().lower() in (
